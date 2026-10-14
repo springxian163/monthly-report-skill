@@ -53,11 +53,15 @@ A 物料编码 | B 公司 | C SAP订单号 | D 供应商名称 | E 物料描述 
 
 ## 安装
 
-### 方式一：直接下载（推荐）
+### 方式一：下载 ZIP（推荐）
 
-1. 点右上角 **Code → Download ZIP**，或直接下载
-   [SKILL.md](SKILL.md) 与 [scripts/](scripts/) 目录
-2. 解压后把整个 `monthly-report` 目录放进平台的 skills 目录：
+**[⬇ monthly-report-skill.zip](https://github.com/springxian163/monthly-report-skill/releases/download/v1.0.0/monthly-report-skill.zip)**（约 21 KB）
+
+也可以从 [Releases 页面](https://github.com/springxian163/monthly-report-skill/releases) 或仓库内
+[`monthly-report-skill.zip`](monthly-report-skill.zip) 下载。
+
+1. 解压得到 `monthly-report/` 目录
+2. 把整个 `monthly-report` 目录放进平台的 skills 目录：
 
    | 平台 | 技能目录 |
    |---|---|
@@ -69,6 +73,8 @@ A 物料编码 | B 公司 | C SAP订单号 | D 供应商名称 | E 物料描述 
    ```
    ~/.workbuddy/skills/monthly-report/
    ├── SKILL.md
+   ├── README.md
+   ├── LICENSE
    └── scripts/
        ├── build_monthly_report.py
        └── fix_formula_equals.py
@@ -79,9 +85,18 @@ A 物料编码 | B 公司 | C SAP订单号 | D 供应商名称 | E 物料描述 
 ### 方式二：克隆
 
 ```bash
-git clone https://github.com/<你的用户名>/<仓库名>.git
-cp -r <仓库名> ~/.workbuddy/skills/monthly-report
+git clone https://github.com/springxian163/monthly-report-skill.git
+cp -r monthly-report-skill ~/.workbuddy/skills/monthly-report
 ```
+
+### 方式三：只取需要的文件
+
+技能其实只需要两个文件，可直接右键另存：
+
+- [`SKILL.md`](SKILL.md)
+- [`scripts/build_monthly_report.py`](scripts/build_monthly_report.py)
+
+按上面的目录结构放好即可（`scripts/` 是子目录名，不能改）。
 
 ## 使用
 
