@@ -55,9 +55,9 @@ A 物料编码 | B 公司 | C SAP订单号 | D 供应商名称 | E 物料描述 
 
 ### 方式一：下载 ZIP（推荐）
 
-**[⬇ monthly-report-skill.zip](https://github.com/springxian163/monthly-report-skill/releases/download/v1.0.0/monthly-report-skill.zip)**（约 21 KB）
+**[⬇ monthly-report-skill.zip](https://github.com/springxian163/monthly-report-skill/releases/latest/download/monthly-report-skill.zip)**（约 22 KB）
 
-也可以从 [Releases 页面](https://github.com/springxian163/monthly-report-skill/releases) 或仓库内
+上面这个链接**始终指向最新版**。也可以从 [Releases 页面](https://github.com/springxian163/monthly-report-skill/releases) 或仓库内
 [`monthly-report-skill.zip`](monthly-report-skill.zip) 下载。
 
 1. 解压得到 `monthly-report/` 目录
@@ -174,8 +174,8 @@ python scripts/build_monthly_report.py --report "D:/仲泰/仲泰2026/11月/月�
 
 ## 更新日志
 
-- **2026-10-14**　兼容 WPS 导出的 `inlineStr` 文件：修复此前「表头读取为空」直接报错的问题（`cell_value` 支持 `t="inlineStr"`、文本解码改用 `html.unescape`、步骤 1 把 `inlineStr` 一并按文本型转数字）
-- **2026-10-14**　首版：步骤 1-17 一键流水线、脚本自算查表（不写外部公式）
+- **v1.0.1　2026-10-14**　兼容 WPS 导出的 `inlineStr` 文件：修复此前「表头读取为空」直接报错的问题（`cell_value` 支持 `t="inlineStr"`、文本解码改用 `html.unescape`、步骤 1 把 `inlineStr` 一并按文本型转数字）
+- **v1.0.0　2026-10-14**　首版：步骤 1-17 一键流水线、脚本自算查表（不写外部公式）
 
 ## License
 
