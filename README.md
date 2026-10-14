@@ -77,6 +77,7 @@ A 物料编码 | B 公司 | C SAP订单号 | D 供应商名称 | E 物料描述 
    ├── LICENSE
    └── scripts/
        ├── build_monthly_report.py
+       ├── validate_monthly_report.py
        └── fix_formula_equals.py
    ```
 
@@ -148,10 +149,11 @@ python scripts/build_monthly_report.py --report "D:/仲泰/仲泰2026/11月/月�
 
 ```
 .
-├── SKILL.md                      # 技能定义（触发条件、流程、注意事项）
+├── SKILL.md                          # 技能定义（触发条件、流程、注意事项）
 ├── scripts/
-│   ├── build_monthly_report.py   # 一键流水线：步骤 1-17
-│   └── fix_formula_equals.py     # 工具：修正公式「多半等号」bug（手工补公式时才用）
+│   ├── build_monthly_report.py       # 一键流水线：步骤 1-17
+│   ├── validate_monthly_report.py    # 产物严格校验（含行号完整性）
+│   └── fix_formula_equals.py         # 工具：修正公式「多半等号」bug（手工补公式时才用）
 ├── LICENSE
 └── README.md
 ```
@@ -174,8 +176,21 @@ python scripts/build_monthly_report.py --report "D:/仲泰/仲泰2026/11月/月�
 
 ## 更新日志
 
+- **v1.0.2　2026-10-14**　**修复「数据丢失」**：步骤 2 删行后只重编了单元格行号、未重写 `<row>` 的 `r` 属性，WPS 按行的 `r` 定位数据，行号错位导致后面的行互相覆盖（2529 行只显示 737 行）。新增 `fix_row_attrs()` 重写连续行号，并把「行号完整性」纳入校验清单。**强烈建议升级。**
 - **v1.0.1　2026-10-14**　兼容 WPS 导出的 `inlineStr` 文件：修复此前「表头读取为空」直接报错的问题（`cell_value` 支持 `t="inlineStr"`、文本解码改用 `html.unescape`、步骤 1 把 `inlineStr` 一并按文本型转数字）
 - **v1.0.0　2026-10-14**　首版：步骤 1-17 一键流水线、脚本自算查表（不写外部公式）
+
+## 校验（强烈建议）
+
+改完数据一定要**独立校验**，不能只看脚本自己打印的统计——内容对了行号仍可能错。
+
+```bash
+python scripts/validate_monthly_report.py <源文件> <产物文件>
+```
+
+退出码 `0` 表示全部通过。检查 9 项，其中最关键的是**行号完整性**：每个 `<row>` 的 `r`
+必须是连续行号 `1..N`，且每个 `<c>` 的行号等于其所属 `<row>` 的 `r`
+（WPS/Excel 按行的 `r` 属性定位，这项不一致会直接表现为「数据丢了」）。
 
 ## License
 

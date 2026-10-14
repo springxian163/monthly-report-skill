@@ -284,6 +284,21 @@ def fix_spans(attrs, ncols):
     return attrs + ' ' + sp
 
 
+def fix_row_attrs(attrs, num, ncols):
+    """重写行的 r 属性为**新行号**。
+
+    筛选删行后行号会变。原实现直接把源行的 attrs 原样搬过来，导致
+    行的 r="原行号" 与内部单元格的 r="新行号" 不一致；WPS/Excel 按行的
+    r 属性定位，行号错位后后面的数据会互相覆盖、看起来「数据丢了」。
+
+    注意：parse_rows 抓取的 attrs 以 r="…" 开头（前面没有空格），
+    所以正则必须写成 (^|空白) 前缀，不能只匹配空白前缀。
+    """
+    a = re.sub(r'(^|\s)r="\d+"', ' ', attrs or '').strip()
+    a = ('r="%d"' % num) + ((' ' + a) if a else '')
+    return fix_spans(a, ncols)
+
+
 # ==========================================================================
 # 查表（步骤 6/7 的替代实现）
 # ==========================================================================
@@ -517,11 +532,11 @@ def build(report, lookup, lookup_sheet, main_sheet, out, dry_run=False):
         return ''.join(cells)
 
     out_rows = ['<row %s>%s</row>'
-                % (fix_spans(rows[0]['attrs'], ncols), fill_cells(rows[0], 1))]
+                % (fix_row_attrs(rows[0]['attrs'], 1, ncols), fill_cells(rows[0], 1))]
     for i, r in enumerate(kept):
         num = i + 2
         out_rows.append('<row %s>%s</row>'
-                        % (fix_spans(r['attrs'], ncols), fill_cells(r, num, finals[i])))
+                        % (fix_row_attrs(r['attrs'], num, ncols), fill_cells(r, num, finals[i])))
 
     new_sheet = prefix + ''.join(out_rows) + suffix
     new_sheet = re.sub(r'<dimension[^>]*/>',
