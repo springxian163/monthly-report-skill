@@ -30,15 +30,20 @@
 所有 XML 操作在 zip 层面完成，保留原文件格式（样式、列宽、冻结等）。
 """
 import argparse
+import html
 import json
 import os
 import re
 import sys
 import zipfile
 from collections import Counter
-from xml.sax.saxutils import escape, unescape
+from xml.sax.saxutils import escape
 
 import xml.etree.ElementTree as ET
+
+# XML 里的文本可能有三种写法：原始字符、&amp; 之类命名实体、&#20844; 之类数字实体。
+# xml.sax.saxutils.unescape 只认命名实体，html.unescape 两者都认，统一用它。
+unescape = html.unescape
 
 # ==========================================================================
 # 配置区
@@ -218,12 +223,17 @@ def resolve_sheets(parts):
 def cell_value(attrs, body, ss):
     if body is None:
         return None
+    t = re.search(r't="(\w+)"', attrs or '')
+    ttype = t.group(1) if t else None
+    # 内联字符串（WPS 导出常见）：值在 <is><t>…</t></is> 里，没有 <v>
+    if ttype == 'inlineStr':
+        m = re.search(r'<t[^>]*>(.*?)</t>', body, re.S)
+        return unescape(m.group(1)) if m else None
     m = re.search(r'<v>(.*?)</v>', body, re.S)
     if m is None:
         return None
     raw = unescape(m.group(1))
-    t = re.search(r't="(\w+)"', attrs or '')
-    if t and t.group(1) == 's':
+    if ttype == 's':
         return ss.get(int(raw))
     return raw
 
@@ -350,11 +360,13 @@ def build(report, lookup, lookup_sheet, main_sheet, out, dry_run=False):
         if c is None:
             continue
         t = re.search(r't="(\w+)"', c['attrs'] or '')
+        ttype = t.group(1) if t else None
         num = to_number(c['val'])
         if num is None:
             nonnum.append(c['val'])
             continue
-        if t and t.group(1) == 's':
+        # 文本型单元格：共享字符串(s)、内联字符串(inlineStr)、公式字符串(str)
+        if ttype in ('s', 'inlineStr', 'str'):
             c['attrs'] = re.sub(r'\st="\w+"', '', c['attrs'])
             c['body'] = '<v>%s</v>' % num
             c['val'] = num
